@@ -30,16 +30,26 @@ function visablogginlägg() {
       blogg
     ) {
 
+    const titelText = titleInput.value.trim();
+    const inläggText = textInput.value.trim();
+
+    if (titelText === "" || inläggText === "") {
+      alert("Du måste fylla i både titel och text.");
+      return;
+    }
+    
+    
+
       const datumNew = new Date();
 
-      const blogginlägg1 = new blogginlägg(
+      const blogginlägg1 = new Blogginlägg(
         användareInloggad,
-        titleInput.value,
-        textInput.value,
+        titelText,
+        inläggText,
         datumNew.toLocaleDateString("sv-SE")
     );
 
-    const nyttInlägg = document.createElement("div");
+    const nyttInlägg = document.createElement("article");
     nyttInlägg.classList.add("blogg-inlägg");
 
     const titel = document.createElement("h2");
@@ -64,7 +74,17 @@ function visablogginlägg() {
     nyttInlägg.appendChild(datum);
     
     // kommetars fältet
+    const kommentarForm = document.createElement("form");
+    const kommentarLabel = document.createElement("label");
+    kommentarLabel.textContent = "Skriv en kommentar:";
+    kommentarLabel.htmlFor = "kommentar";
+
+    
+
+
     const kommentarInput = document.createElement("textarea");
+    kommentarInput.id = "kommentar";
+    kommentarInput.name = "kommentar";
     kommentarInput.placeholder = "Skriv kommentar";
     kommentarInput.classList.add("blogg-kommentarInput");
 
@@ -72,9 +92,16 @@ function visablogginlägg() {
     kommentarKnapp.textContent = "Kommentera";
     kommentarKnapp.classList.add("blogg-kommentarKnapp");
 
+    kommentarKnapp.type = "submit";
+
+    kommentarForm.appendChild(kommentarLabel);
+    kommentarForm.appendChild(kommentarInput);
+    kommentarForm.appendChild(kommentarKnapp);
+
     const kommenteraContainer = document.createElement("div");
 
-    kommentarKnapp.addEventListener("click", () => {
+    kommentarForm.addEventListener("submit", (event) => {
+      event.preventDefault();
 
       if (!användareInloggad) {
         alert("Du måste vara inloggad för att kommentera.");
@@ -106,8 +133,7 @@ function visablogginlägg() {
  
     });
 
-    nyttInlägg.appendChild(kommentarInput);
-    nyttInlägg.appendChild(kommentarKnapp);
+    nyttInlägg.appendChild(kommentarForm);
     nyttInlägg.appendChild(kommenteraContainer);
     blogg.appendChild(nyttInlägg);
 
@@ -115,7 +141,7 @@ function visablogginlägg() {
   }
 };
 
-class blogginlägg{
+class Blogginlägg{
   användare: string;
   title : string;
   text : string;
