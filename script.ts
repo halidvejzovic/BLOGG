@@ -2,11 +2,8 @@
 
 const titleInput = document.getElementById("title");
 const textInput = document.getElementById("text")
-
 const blogg = document.getElementById("blogg");
-
 const bloggForm = document.getElementById("blogg-form");
-
 const användareInloggad = localStorage.getItem("användare");
 
 if (bloggForm) {
@@ -79,13 +76,11 @@ function visablogginlägg() {
     kommentarLabel.textContent = "Skriv en kommentar:";
     kommentarLabel.htmlFor = "kommentar";
 
-    
-
-
     const kommentarInput = document.createElement("textarea");
     kommentarInput.id = "kommentar";
     kommentarInput.name = "kommentar";
     kommentarInput.placeholder = "Skriv kommentar";
+    kommentarInput.required = true;
     kommentarInput.classList.add("blogg-kommentarInput");
 
     const kommentarKnapp = document.createElement("button");
@@ -160,4 +155,3 @@ class Blogginlägg{
     }
 } 
 
-export {};
