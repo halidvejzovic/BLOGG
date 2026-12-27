@@ -45,20 +45,21 @@ Datum för inlägg
     <main id="main-blogg">
 
     <h1>Blogginlägg</h1>
+
+    <form id="blogg-form">
     
-    <p>Title</p>
-    <input id="title" type="text" placeholder="Title">
+    <label for="title">Titel</label>
+    <input id="title" name="title" type="text" placeholder="Skriv in titel" required>
     
-    <p>Text</p>    
-    <textarea id="text" placeholder="Text"></textarea>
+    <label for="text">Text</label>
+    <textarea id="text" name="text" placeholder="Skriv ditt blogginlägg här..." required></textarea>
 
-    <br><br>
+    <button type="submit" id="btn7">Skapa Blogginlägg</button>
 
-    <button id="btn7">Skapa Blogginlägg</button>
+    </form>
 
-    <br><br>
-
-    <div id="blogg"></div>
+    <h2>Publicerade inlägg</h2>
+    <section id="blogg" aria-label="Publicerade blogginlägg"></section>
 
     </main>
     
