@@ -133,3 +133,5 @@ class blogginlägg{
       this.datum = datum;
     }
 } 
+
+export {};
