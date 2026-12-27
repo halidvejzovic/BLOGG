@@ -155,3 +155,13 @@ class Blogginlägg{
     }
 } 
 
+// Logga ut
+const logoutButton = document.getElementById("logout-btn");
+
+if (logoutButton) {
+  logoutButton.addEventListener("click", () => {
+    localStorage.removeItem("användare");
+    alert("Du är nu utloggad.");
+    window.location.href = "logga_in.html";
+  });
+} 
