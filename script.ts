@@ -1,11 +1,18 @@
+"use strict";
 
-
+// Hämtar elemeten från blogg.html
 const titleInput = document.getElementById("title");
 const textInput = document.getElementById("text")
 const blogg = document.getElementById("blogg");
 const bloggForm = document.getElementById("blogg-form");
+
+// Hämtar användaren som är inloggad
 const användareInloggad = localStorage.getItem("användare");
 
+// Räknar för att varje kommentar ska få ett unikt ID
+let kommentarRäknare = 0;
+
+// Lyssnar efter när användaren skickar in blogginlägget.
 if (bloggForm) {
   bloggForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -13,6 +20,7 @@ if (bloggForm) {
   });
 }
 
+// Kontrollerar inloggning och skapar ett nytt blogginlägg. 
 function visablogginlägg() {
 
     if (!användareInloggad) {
@@ -22,10 +30,12 @@ function visablogginlägg() {
     }
 
     if (
-      titleInput instanceof HTMLInputElement &&
-      textInput instanceof HTMLTextAreaElement &&
-      blogg
-    ) {
+      !(titleInput instanceof HTMLInputElement) ||
+      !(textInput instanceof HTMLTextAreaElement) ||
+      !blogg
+    ){
+      return;
+    }
 
     const titelText = titleInput.value.trim();
     const inläggText = textInput.value.trim();
@@ -35,8 +45,6 @@ function visablogginlägg() {
       return;
     }
     
-    
-
       const datumNew = new Date();
 
       const blogginlägg1 = new Blogginlägg(
@@ -48,7 +56,9 @@ function visablogginlägg() {
 
     const nyttInlägg = document.createElement("article");
     nyttInlägg.classList.add("blogg-inlägg");
+  }
 
+    
     const titel = document.createElement("h2");
     titel.classList.add("blogg-titel");
     titel.textContent = blogginlägg1.title;
