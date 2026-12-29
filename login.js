@@ -21,3 +21,12 @@ if (loginForm) {
         }
     });
 }
+// Logga ut
+const logoutButtonBlogg = document.getElementById("logout-btn");
+if (logoutButtonBlogg) {
+    logoutButtonBlogg.addEventListener("click", () => {
+        localStorage.removeItem("användare");
+        alert("Du är nu utloggad.");
+        window.location.href = "logga_in.html";
+    });
+}
