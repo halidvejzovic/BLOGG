@@ -1,8 +1,8 @@
 "use strict";
 
-// Hämtar elemeten från blogg.html
+// Hämtar elementen från blogg.html
 const titleInput = document.getElementById("title");
-const textInput = document.getElementById("text")
+const textInput = document.getElementById("text");
 const blogg = document.getElementById("blogg");
 const bloggForm = document.getElementById("blogg-form");
 
@@ -54,40 +54,55 @@ function visablogginlägg() {
         datumNew.toLocaleDateString("sv-SE")
     );
 
-    const nyttInlägg = document.createElement("article");
-    nyttInlägg.classList.add("blogg-inlägg");
+    const nyttInlägg = skapaBloggElement(blogginlägg1);
+    blogg.appendChild(nyttInlägg);
   }
 
+    // Skapar HTML-elementen med klass och text.
+  function skapaElement(element: string, klass: string, text: string): HTMLElement {
+    const nyttElement = document.createElement(element);
+    nyttElement.classList.add(klass);
+    nyttElement.textContent = text;
+
+    return nyttElement;
+  }
+
+    // Skapar HTML-elementen för ett blogginlägg.
+  function skapaBloggElement(blogginlägg1: Blogginlägg): HTMLElement {
+    const nyttInlägg = document.createElement("article");
+    nyttInlägg.classList.add("blogg-inlägg");
+
+    const titel = skapaElement("h2", "blogg-titel", blogginlägg1.title);
+
+    const användaretext = skapaElement("p", "blogg-användaretext", "Användare: " + blogginlägg1.användare);
+
+    const textIn = skapaElement("p", "blogg-textIn", blogginlägg1.text);
+
+    const datum = skapaElement("p", "blogg-datum", blogginlägg1.datum);
+
+    nyttInlägg.append(användaretext, titel, textIn, datum);
+
+    const kommentarContainer = document.createElement("div");
+    const kommentarForm = skapaKommentarForm(kommentarContainer);
+
+    nyttInlägg.append(kommentarForm, kommentarContainer);
+
+    return nyttInlägg;
+  }
     
-    const titel = document.createElement("h2");
-    titel.classList.add("blogg-titel");
-    titel.textContent = blogginlägg1.title;
+    // Skapar formuläret där användaren kan skriva en kommenter.
+  function skapaKommentarForm( kommentarContainer: HTMLElement): HTMLFormElement {
 
-    const användaretext = document.createElement("p");
-    användaretext.classList.add("blogg-användaretext");
-    användaretext.textContent = "Användare: " + blogginlägg1.användare;
-
-    const textIn = document.createElement("p");
-    textIn.classList.add("blogg-textIn");
-    textIn.textContent = blogginlägg1.text;
-
-    const datum = document.createElement("p");
-    datum.classList.add("blogg-datum");
-    datum.textContent = blogginlägg1.datum;
-
-    nyttInlägg.appendChild(användaretext);
-    nyttInlägg.appendChild(titel);
-    nyttInlägg.appendChild(textIn);
-    nyttInlägg.appendChild(datum);
-    
-    // kommetars fältet
     const kommentarForm = document.createElement("form");
     const kommentarLabel = document.createElement("label");
-    kommentarLabel.textContent = "Skriv en kommentar:";
-    kommentarLabel.htmlFor = "kommentar";
-
     const kommentarInput = document.createElement("textarea");
-    kommentarInput.id = "kommentar";
+
+    kommentarRäknare++;
+    kommentarInput.id = "kommentar-" + kommentarRäknare;
+
+    kommentarLabel.textContent = "Skriv en kommentar:";
+    kommentarLabel.htmlFor = kommentarInput.id;
+
     kommentarInput.name = "kommentar";
     kommentarInput.placeholder = "Skriv kommentar";
     kommentarInput.required = true;
@@ -96,56 +111,62 @@ function visablogginlägg() {
     const kommentarKnapp = document.createElement("button");
     kommentarKnapp.textContent = "Kommentera";
     kommentarKnapp.classList.add("blogg-kommentarKnapp");
-
     kommentarKnapp.type = "submit";
 
-    kommentarForm.appendChild(kommentarLabel);
-    kommentarForm.appendChild(kommentarInput);
-    kommentarForm.appendChild(kommentarKnapp);
-
-    const kommenteraContainer = document.createElement("div");
+    kommentarForm.append(kommentarLabel, kommentarInput, kommentarKnapp);
 
     kommentarForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-
-      if (!användareInloggad) {
-        alert("Du måste vara inloggad för att kommentera.");
-        window.location.href = "logga_in.html";
-        return;
-      }
-
-      const kommentarText = kommentarInput.value.trim();
-      if (kommentarText === "") {
-        alert("Du måste skriva en kommentar.");
-        return;
-      }
-
-      const kommentar = document.createElement("p");
-      kommentar.textContent = "Kommentar: " + kommentarText;
-      kommentar.classList.add("blogg-kommentar");
-
-      const författare = document.createElement("p");
-      författare.textContent = "Författare: " + användareInloggad;
-      författare.classList.add("blogg-författare");
-
-      const kommentarDatum = document.createElement("p");
-      kommentarDatum.textContent = "Datum " + new Date().toLocaleDateString("sv-SE");
-      kommentarDatum.classList.add("blogg-kommentarDatum");
-
-      kommenteraContainer.appendChild(kommentar);
-      kommenteraContainer.appendChild(författare);
-      kommenteraContainer.appendChild(kommentarDatum);
- 
+      hanteraKommentar(event, kommentarInput, kommentarContainer);
     });
-
-    nyttInlägg.appendChild(kommentarForm);
-    nyttInlägg.appendChild(kommenteraContainer);
-    blogg.appendChild(nyttInlägg);
-
-
+    
+    return kommentarForm;
   }
-};
 
+
+
+    // Kontrollerar kommentaren och lägger till den i blogginlägget.
+  function hanteraKommentar(
+    event: SubmitEvent, 
+    kommentarInput: HTMLTextAreaElement, 
+    kommentarContainer: HTMLElement
+  ): void {
+    event.preventDefault();
+
+    if (!användareInloggad) {
+      alert("Du måste vara inloggad för att kommentera.");
+      window.location.href = "logga_in.html";
+      return;
+    }
+
+    const kommentarText = kommentarInput.value.trim();
+
+    if (kommentarText === "") {
+      alert("Du måste skriva en kommentar.");
+      return;
+    }
+      
+    läggTillKommentar(kommentarText, kommentarContainer);
+}
+
+// Skapar och visar kommentarens innehåll.
+function läggTillKommentar(
+  kommentarText: string, 
+  kommentarContainer: HTMLElement
+): void {
+
+  const kommentar = skapaElement("p", "blogg-kommentar", "Kommentar: " + kommentarText);
+
+  const författare = skapaElement("p", "blogg-författare", "Författare: " + användareInloggad);
+
+  const kommetarDatum = skapaElement("p", "blogg-kommentarDatum", "Datum: " + new Date().toLocaleDateString("sv-SE"));
+
+  kommentarContainer.append(kommentar, författare, kommetarDatum);
+
+}
+
+
+
+// Klass som beskriver ett blogginlägg.
 class Blogginlägg{
   användare: string;
   title : string;
